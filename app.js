@@ -1,10 +1,11 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { instalarVentas } from './ventas.js?v=6';
-import { instalarCompras } from './compras.js?v=6';
-import { instalarMas } from './mas.js?v=6';
-import { instalarMes } from './mes.js?v=6';
+import { instalarVentas } from './ventas.js?v=7';
+import { instalarCompras } from './compras.js?v=7';
+import { instalarMas } from './mas.js?v=7';
+import { instalarMes } from './mes.js?v=7';
+import { instalarExtras } from './extras.js?v=7';
 import { pesos, leerPesos, hoyBogota, sumarDias, diasEntre, horaBogota, fechaLarga, fechaCorta,
-  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=6';
+  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=7';
 
 const CFG = window.JULS_CONFIG || {};
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true } });
@@ -664,9 +665,15 @@ function menuInicial() {
 }
 function menuMas() {
   const r = abrirHoja('Más', `<div class="menu-mas">
+    <div class="grupo">Clientes</div>
+    <button class="btn" data-m="cobros">Cobros de hoy y próximos</button>
+    <button class="btn" data-m="cotizacion">Cotización</button>
+    <button class="btn" data-m="lista">Lista de precios</button>
+    <button class="btn" data-m="precios">Precios de venta</button>
     <div class="grupo">Mercancía</div>
     <button class="btn" data-m="compra">Nueva compra</button>
     <button class="btn" data-m="recibir">Recibir mercancía</button>
+    <button class="btn" data-m="pedir">Qué pedir</button>
     <div class="grupo">Balance</div>
     <button class="btn" data-m="inv">Agregar al inventario</button>
     <button class="btn" data-m="cobrar">Nueva cuenta por cobrar</button>
@@ -684,6 +691,8 @@ function menuMas() {
     <button class="btn" data-m="cruce">Cruce de cuentas</button>
     <button class="btn" data-m="cuadre">Cuadre de caja</button>
     <div class="grupo">App</div>
+    <button class="btn" data-m="cerrarmes">Cerrar el mes</button>
+    <button class="btn" data-m="respaldo">Copia de seguridad</button>
     <button class="btn" data-m="config">Configuración</button>
     <button class="btn" data-m="salir">Cerrar sesión</button>
   </div>`);
@@ -696,6 +705,9 @@ function menuAcciones(r) {
     else if (m === 'deuda') formDeuda(null); else if (m === 'entrega') formEntrega(null); else if (m === 'config') formConfig();
     else if (m === 'inicial') menuInicial();
     else if (m === 'compra') K.formCompra();
+    else if (m === 'cobros') X.vistaCobros(); else if (m === 'cotizacion') X.formCotizacion(); else if (m === 'lista') X.listaPrecios();
+    else if (m === 'precios') X.formPrecios(); else if (m === 'pedir') X.quePedir(); else if (m === 'cerrarmes') X.formCerrarMes();
+    else if (m === 'respaldo') X.respaldo(b);
     else if (m === 'gasto') M.formGasto(); else if (m === 'ingreso') M.formIngreso(); else if (m === 'pagar') M.formPagarDeuda();
     else if (m === 'prestamo') M.formRecibirPrestamo(); else if (m === 'prestar') M.formPrestar(); else if (m === 'traslado') M.formTraslado();
     else if (m === 'cruce') M.formCruce(); else if (m === 'cuadre') M.formCuadre();
@@ -732,5 +744,9 @@ const M = instalarMas({ sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toa
 
 // Mes (etapa 5)
 const MS = instalarMes({ sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toast, camposPlata, valPlata, conTiempo, mensajeError });
+
+// Extras (etapa 6)
+const X = instalarExtras({ sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toast, camposPlata, valPlata, conTiempo, mensajeError, copiar,
+  formRecibirCobro: (a, id) => formRecibirCobro(a, id) });
 
 iniciar();

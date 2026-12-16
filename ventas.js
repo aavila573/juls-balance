@@ -1,6 +1,7 @@
 // Etapa 2 · Ventas: formulario, lista, factura, corregir, anular, devoluciones y garantías.
+import { precioDe } from './extras.js?v=7';
 import { pesos, leerPesos, hoyBogota, sumarDias, horaBogota, fechaLarga, fechaCorta,
-  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=6';
+  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=7';
 
 const ORIGENES = ['Instagram', 'TikTok', 'Facebook', 'WhatsApp', 'Referido', 'Ya era cliente', 'Pasó por el local', 'Otro'];
 const $ = (s, r = document) => r.querySelector(s);
@@ -122,7 +123,7 @@ export function instalarVentas(C) {
         const imeiBuscado = imeisLibres.find((im) => soloNum.length >= 5 && im.includes(soloNum));
         f.items.push({ color_id: c.id, nombre: nombreCorto(i.modelo, i.capacidad), color: c.color, seccion: i.seccion, costo: Number(i.costo),
           imei: i.seccion === 'accesorio' ? '' : (imeiBuscado || (imeisLibres.length === 1 ? imeisLibres[0] : '')), imeis: imeisLibres,
-          cantidad: 1, precio: null, max: c.cantidad });
+          cantidad: 1, precio: precioDe(C.S(), i.seccion, i.modelo, i.capacidad, campo('tipo_cliente').value), precio_auto: true, modelo: i.modelo, capacidad: i.capacidad, max: c.cantidad });
         $('#v-buscar', r).value = ''; box.classList.add('oculto'); pintarItems(); cambio();
         setTimeout(() => $$('[data-precio]', r).at(-1)?.focus(), 50);
       });
@@ -143,7 +144,7 @@ export function instalarVentas(C) {
         <p class="ayuda" data-linea="${k}"></p></div>`).join('') : '<p class="vacio">Busca abajo el equipo que vas a vender.</p>';
       C.camposPlata($('#v-items', r));
       $$('[data-quitar]', r).forEach((b) => b.onclick = () => { f.items.splice(+b.dataset.quitar, 1); pintarItems(); cambio(); });
-      $$('[data-precio]', r).forEach((el) => el.addEventListener('input', () => { f.items[+el.dataset.precio].precio = C.valPlata(el); cambio(); }));
+      $$('[data-precio]', r).forEach((el) => el.addEventListener('input', () => { f.items[+el.dataset.precio].precio = C.valPlata(el); f.items[+el.dataset.precio].precio_auto = false; cambio(); }));
       $$('[data-cant]', r).forEach((el) => el.addEventListener('input', () => { f.items[+el.dataset.cant].cantidad = Math.max(1, parseInt(el.value, 10) || 1); cambio(); }));
       $$('[data-imei]', r).forEach((el) => el.addEventListener('input', () => { f.items[+el.dataset.imei].imei = el.value.replace(/\D/g, ''); cambio(); }));
       $$('[data-imei-sel]', r).forEach((el) => el.onchange = () => {
@@ -271,6 +272,11 @@ export function instalarVentas(C) {
     };
     r.addEventListener('input', (e) => { if (e.target.name) cambio(); });
     r.addEventListener('change', (e) => { if (e.target.name) cambio(); });
+    campo('tipo_cliente').addEventListener('change', () => {
+      let cambiado = false;
+      for (const x of f.items) if (x.precio_auto && x.modelo) { const p = precioDe(C.S(), x.seccion, x.modelo, x.capacidad, campo('tipo_cliente').value); if (p != null) { x.precio = p; cambiado = true; } }
+      if (cambiado) { pintarItems(); cambio(); }
+    });
 
     pintarItems(); pintarPagos(); pintarFins(); pintarPartes(); cambio();
     if (f.partes.length) $$('[data-pt="modelo"]', r).forEach((el) => el.dispatchEvent(new Event('input')));

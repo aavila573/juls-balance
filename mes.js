@@ -1,5 +1,5 @@
 // Etapa 5 · Pestaña Mes: resumen, gastos por categoría y compromisos fijos
-import { pesos, esc } from './util.js?v=6';
+import { pesos, esc } from './util.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

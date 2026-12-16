@@ -1,5 +1,5 @@
 // Etapa 4 · Botón "Más": plata que entra y sale sin ser venta ni compra, y cuadre de caja.
-import { pesos, sumarDias, fechaCorta, horaBogota, esc } from './util.js?v=6';
+import { pesos, sumarDias, fechaCorta, horaBogota, esc } from './util.js?v=7';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
