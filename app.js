@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { instalarVentas } from './ventas.js';
+import { instalarVentas } from './ventas.js?v=3';
 import { pesos, leerPesos, hoyBogota, sumarDias, diasEntre, horaBogota, fechaLarga, fechaCorta,
-  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js';
+  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=3';
 
 const CFG = window.JULS_CONFIG || {};
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true } });
