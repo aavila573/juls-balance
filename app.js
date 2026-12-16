@@ -1,7 +1,8 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { instalarVentas } from './ventas.js?v=3';
+import { instalarVentas } from './ventas.js?v=4';
+import { instalarCompras } from './compras.js?v=4';
 import { pesos, leerPesos, hoyBogota, sumarDias, diasEntre, horaBogota, fechaLarga, fechaCorta,
-  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=3';
+  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=4';
 
 const CFG = window.JULS_CONFIG || {};
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true } });
@@ -204,6 +205,7 @@ function vistaBalance() {
     const und = items.reduce((a, i) => a + i.colores.reduce((x, c) => x + c.cantidad, 0), 0);
     h += `<div class="cab-sec" ${s === secs[0] ? `id="sec-${ancla}"` : ''}><h3>${SECCIONES[s]}</h3><span class="total-sec">${und} und · ${pesos(tot)}</span></div><div class="bloque">`;
     h += items.length ? items.map(filaItem).join('') : '<div class="vacio">Sin equipos.</div>';
+    if (s === 'lote' && items.length) h += `<button class="fila btn-link" data-a="recibir">⇣ Recibir mercancía que llegó</button>`;
     h += `<button class="fila btn-link" data-a="item-nuevo" data-sec="${s}">＋ Agregar a ${SECCIONES[s].split(' (')[0].toLowerCase()}</button></div>`;
   }
 
@@ -243,6 +245,7 @@ function enlazar(c) {
     else if (a === 'cobro-nuevo') formCobroCuenta(null);
     else if (a === 'deuda') formDeuda(S.deudas.find((x) => x.id === id));
     else if (a === 'inicial') menuInicial();
+    else if (a === 'recibir') K.formRecibir();
     else if (a === 'copiar') copiar(document.getElementById(el.dataset.obj).textContent);
     else if (a === 'deshacer') deshacer(el);
     else if (a === 'dia') { diaMov = el.dataset.dia; vistaMovimientos(); }
@@ -329,10 +332,13 @@ async function copiar(t) {
 // Hoja modal y formularios
 // =====================================================================
 function abrirHoja(titulo, html) {
-  $('#hoja-titulo').textContent = titulo; $('#hoja-cuerpo').innerHTML = html;
+  // Cada formulario abre en un contenedor nuevo: así no quedan escuchas del formulario anterior.
+  const viejo = $('#hoja-cuerpo'); const nuevo = document.createElement('div');
+  nuevo.id = 'hoja-cuerpo'; nuevo.className = viejo.className; nuevo.innerHTML = html;
+  viejo.replaceWith(nuevo);
+  $('#hoja-titulo').textContent = titulo;
   $('#hoja').classList.remove('oculto'); $('#fondo').classList.remove('oculto');
-  $('#hoja-cuerpo').scrollTop = 0;
-  return $('#hoja-cuerpo');
+  return nuevo;
 }
 function cerrarHoja() { $('#hoja').classList.add('oculto'); $('#fondo').classList.add('oculto'); }
 $('#hoja-cerrar').onclick = cerrarHoja; $('#fondo').onclick = cerrarHoja;
@@ -363,6 +369,7 @@ function ofrecerBorrador(clave) {
   else if (tipo === 'entrega') formEntrega(id ? S.por_entregar.find((x) => x.id === id) : null, true);
   else if (tipo === 'cobro') formRecibirCobro(true);
   else if (tipo === 'venta') { if (id) borrarBorrador(clave); else V.ofrecerBorrador(); }
+  else if (tipo === 'compra') K.ofrecerBorrador();
 }
 
 // ---------- Inventario ----------
@@ -641,6 +648,9 @@ function menuInicial() {
 }
 function menuMas() {
   const r = abrirHoja('Más', `<div class="menu-mas">
+    <div class="grupo">Mercancía</div>
+    <button class="btn" data-m="compra">Nueva compra</button>
+    <button class="btn" data-m="recibir">Recibir mercancía</button>
     <div class="grupo">Balance</div>
     <button class="btn" data-m="inv">Agregar al inventario</button>
     <button class="btn" data-m="cobrar">Nueva cuenta por cobrar</button>
@@ -662,6 +672,8 @@ function menuAcciones(r) {
     if (m === 'saldos') formSaldos(); else if (m === 'inv') formItem(null, 'nuevo'); else if (m === 'cobrar') formCobroCuenta(null);
     else if (m === 'deuda') formDeuda(null); else if (m === 'entrega') formEntrega(null); else if (m === 'config') formConfig();
     else if (m === 'inicial') menuInicial();
+    else if (m === 'compra') K.formCompra();
+    else if (m === 'recibir') K.formRecibir();
     else if (m === 'salir') { if (hayBorradores().length && !confirm('Tienes borradores sin guardar en este celular. Se conservan; ¿cerrar sesión?')) return; await sb.auth.signOut(); location.reload(); }
   });
 }
@@ -671,7 +683,7 @@ $$('.barra-abajo button').forEach((b) => b.onclick = () => {
   if (a === 'mas') menuMas();
   else if (a === 'cobro') formRecibirCobro();
   else if (a === 'venta') V.formVenta();
-  else if (a === 'compra') toast('Registrar compras llega en la etapa 3.');
+  else if (a === 'compra') K.formCompra();
 });
 
 // Errores inesperados: nunca dejar la app muda
@@ -681,6 +693,12 @@ addEventListener('unhandledrejection', (e) => toast(mensajeError(e.reason).repla
 const V = instalarVentas({
   sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toast, camposPlata, valPlata, opciones,
   guardarBorrador, leerBorrador, borrarBorrador, conTiempo, mensajeError, irTab, copiar,
+});
+
+// Compras (etapa 3)
+const K = instalarCompras({
+  sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toast, camposPlata, valPlata,
+  guardarBorrador, leerBorrador, borrarBorrador, conTiempo, mensajeError, irTab,
 });
 
 iniciar();
