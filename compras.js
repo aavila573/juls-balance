@@ -1,5 +1,5 @@
 // Etapa 3 · Compras y recepción de mercancía
-import { pesos, sumarDias, fechaCorta, normalizarModelo, nombreCorto, imeiValido, esc } from './util.js?v=5';
+import { pesos, sumarDias, fechaCorta, normalizarModelo, nombreCorto, imeiValido, esc } from './util.js?v=6';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

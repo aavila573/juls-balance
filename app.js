@@ -1,9 +1,10 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { instalarVentas } from './ventas.js?v=5';
-import { instalarCompras } from './compras.js?v=5';
-import { instalarMas } from './mas.js?v=5';
+import { instalarVentas } from './ventas.js?v=6';
+import { instalarCompras } from './compras.js?v=6';
+import { instalarMas } from './mas.js?v=6';
+import { instalarMes } from './mes.js?v=6';
 import { pesos, leerPesos, hoyBogota, sumarDias, diasEntre, horaBogota, fechaLarga, fechaCorta,
-  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=5';
+  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=6';
 
 const CFG = window.JULS_CONFIG || {};
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true } });
@@ -157,9 +158,9 @@ function pintarTab() {
   const c = $('#contenido');
   if (tab === 'balance') c.innerHTML = vistaBalance();
   else if (tab === 'movimientos') { c.innerHTML = '<p class="vacio">Cargando…</p>'; vistaMovimientos(); return; }
-  else if (tab === 'nota') c.innerHTML = vistaNota();
+  else if (tab === 'nota') { c.innerHTML = vistaNota(); notaMes(c); }
   else if (tab === 'ventas') { V.vistaVentas(c); return; }
-  else c.innerHTML = '<p class="vacio">La pestaña <b>Mes</b> llega en la etapa 5.</p>';
+  else if (tab === 'mes') { MS.vistaMes(c); return; }
   enlazar(c);
 }
 
@@ -323,6 +324,19 @@ function textoInventario() {
 function vistaNota() {
   return `<div class="cab-sec"><h3>Balance en texto</h3><button class="btn-link" data-a="copiar" data-obj="n-bal">Copiar</button></div><pre class="nota" id="n-bal">${esc(textoBalance())}</pre>
     <div class="cab-sec"><h3>Inventario con colores</h3><button class="btn-link" data-a="copiar" data-obj="n-inv">Copiar</button></div><pre class="nota" id="n-inv">${esc(textoInventario())}</pre>`;
+}
+async function notaMes(c) {
+  try {
+    const { data, error } = await conTiempo(sb.rpc('resumen_mes', { p_mes: S.hoy.slice(0, 7) }), 15000);
+    if (error || tab !== 'nota') return;
+    const a = data.actual;
+    const L = [`RESUMEN DEL MES · ${S.hoy.slice(0, 7)}`, `Ventas: ${pesos(a.ventas)} (${a.facturas} ${a.facturas == 1 ? 'factura' : 'facturas'})`, `Equipos vendidos: ${a.equipos}`,
+      `Ganancia bruta: ${pesos(a.ganancia_bruta)}`, `Gastos: ${pesos(a.gastos)}`, ...a.gastos_categoria.map((g) => `  ${g.categoria}: ${pesos(g.total)}`)];
+    if (Number(a.otros_ingresos)) L.push(`Otros ingresos: ${pesos(a.otros_ingresos)}`);
+    L.push(`Ganancia neta: ${pesos(a.ganancia_neta)}`);
+    c.insertAdjacentHTML('beforeend', `<div class="cab-sec"><h3>Resumen del mes</h3><button class="btn-link" data-a="copiar" data-obj="n-mes">Copiar</button></div><pre class="nota" id="n-mes">${esc(L.join('\n'))}</pre>`);
+    enlazar(c);
+  } catch {}
 }
 async function copiar(t) {
   try { await navigator.clipboard.writeText(t); toast('Copiado ✓'); }
@@ -715,5 +729,8 @@ const K = instalarCompras({
 
 // Botón Más (etapa 4)
 const M = instalarMas({ sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toast, camposPlata, valPlata, conTiempo, mensajeError });
+
+// Mes (etapa 5)
+const MS = instalarMes({ sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toast, camposPlata, valPlata, conTiempo, mensajeError });
 
 iniciar();
