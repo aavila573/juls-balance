@@ -106,3 +106,7 @@ pre.nota{white-space:pre-wrap;background:var(--card);border:1px solid var(--bord
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes g{to{transform:rotate(360deg)}}
 .cargando{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--sub);font-weight:600}
+.seg{display:flex;gap:6px;align-items:stretch;margin:8px 0}
+.seg button{flex:1;border:1px solid var(--borde);background:var(--card);border-radius:10px;min-height:48px;font-weight:600}
+.seg input{flex:1.4;min-height:48px}
+.seg .activo{background:var(--pri);color:var(--pri-txt);border-color:var(--pri)}

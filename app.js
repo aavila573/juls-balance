@@ -1,4 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { instalarVentas } from './ventas.js';
 import { pesos, leerPesos, hoyBogota, sumarDias, diasEntre, horaBogota, fechaLarga, fechaCorta,
   normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js';
 
@@ -155,7 +156,8 @@ function pintarTab() {
   if (tab === 'balance') c.innerHTML = vistaBalance();
   else if (tab === 'movimientos') { c.innerHTML = '<p class="vacio">Cargando…</p>'; vistaMovimientos(); return; }
   else if (tab === 'nota') c.innerHTML = vistaNota();
-  else c.innerHTML = `<p class="vacio">La pestaña <b>${tab === 'ventas' ? 'Ventas' : 'Mes'}</b> llega en la etapa ${tab === 'ventas' ? 2 : 5}.</p>`;
+  else if (tab === 'ventas') { V.vistaVentas(c); return; }
+  else c.innerHTML = '<p class="vacio">La pestaña <b>Mes</b> llega en la etapa 5.</p>';
   enlazar(c);
 }
 
@@ -269,7 +271,7 @@ async function vistaMovimientos() {
           .map(([t, v]) => `<div class="fila"><div class="izq">${t}</div><div class="der">${pesos(v)}</div></div>`).join('')}</div>`;
     }
     h += `<h3>Movimientos</h3><div class="bloque">`;
-    h += movs.length ? movs.map((m) => `<div class="fila"><div class="izq"><div class="tit" ${m.deshecho ? 'style="text-decoration:line-through;opacity:.6"' : ''}>${esc(m.descripcion.replace(/\b\d{4,12}(\.\d+)?\b/g, (n) => pesos(n)))}</div>
+    h += movs.length ? movs.map((m) => `<div class="fila"><div class="izq"><div class="tit" ${m.deshecho ? 'style="text-decoration:line-through;opacity:.6"' : ''}>${esc(m.descripcion.replace(/\b[1-9]\d{3,11}(\.\d+)?\b/g, (n) => pesos(n)))}</div>
       <div class="det">${horaBogota(m.creado)} · ${esc(m.usuario)}${m.deshecho ? ' · <span class="chip mal">deshecho por ' + esc(m.deshecho_por || '') + '</span>' : ''}${m.marca ? ' · <span class="chip mal">' + esc(m.marca) + '</span>' : ''}</div></div></div>`).join('') : '<div class="vacio">Sin movimientos este día.</div>';
     c.innerHTML = h + '</div>';
     enlazar(c);
@@ -360,6 +362,7 @@ function ofrecerBorrador(clave) {
   else if (tipo === 'deuda') formDeuda(id ? S.deudas.find((x) => x.id === id) : null, true);
   else if (tipo === 'entrega') formEntrega(id ? S.por_entregar.find((x) => x.id === id) : null, true);
   else if (tipo === 'cobro') formRecibirCobro(true);
+  else if (tipo === 'venta') { if (id) borrarBorrador(clave); else V.ofrecerBorrador(); }
 }
 
 // ---------- Inventario ----------
@@ -667,11 +670,17 @@ $$('.barra-abajo button').forEach((b) => b.onclick = () => {
   if (!S) return;
   if (a === 'mas') menuMas();
   else if (a === 'cobro') formRecibirCobro();
-  else if (a === 'venta') toast('Registrar ventas llega en la etapa 2.');
+  else if (a === 'venta') V.formVenta();
   else if (a === 'compra') toast('Registrar compras llega en la etapa 3.');
 });
 
 // Errores inesperados: nunca dejar la app muda
 addEventListener('unhandledrejection', (e) => toast(mensajeError(e.reason).replace('No se guardó: ', 'Error: '), true, 6000));
+
+// Ventas (etapa 2)
+const V = instalarVentas({
+  sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toast, camposPlata, valPlata, opciones,
+  guardarBorrador, leerBorrador, borrarBorrador, conTiempo, mensajeError, irTab, copiar,
+});
 
 iniciar();
