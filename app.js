@@ -82,12 +82,12 @@ function hayBorradores() {
 // Sesión y carga
 // =====================================================================
 async function iniciar() {
-  setTimeout(() => $('#cargando').classList.add('oculto'), 0);
   aplicarTema(localStorage.getItem('juls-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'));
   marcarRed();
-  if (!CFG.supabaseUrl) { $('#login').classList.remove('oculto'); $('#l-error').textContent = 'Falta configurar la conexión (config.js).'; return; }
+  if (!CFG.supabaseUrl) { $('#cargando').classList.add('oculto'); $('#login').classList.remove('oculto'); $('#l-error').textContent = 'Falta configurar la conexión (config.js).'; return; }
   const { data } = await sb.auth.getSession();
-  if (data.session) await entrar(); else $('#login').classList.remove('oculto');
+  try { if (data.session) await entrar(); else $('#login').classList.remove('oculto'); }
+  finally { $('#cargando').classList.add('oculto'); }
 }
 
 $('#form-login').addEventListener('submit', async (ev) => {
