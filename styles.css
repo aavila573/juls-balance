@@ -105,3 +105,4 @@ pre.nota{white-space:pre-wrap;background:var(--card);border:1px solid var(--bord
 .toast.mal{background:var(--mal);color:#fff}
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes g{to{transform:rotate(360deg)}}
+.cargando{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--sub);font-weight:600}

@@ -82,6 +82,7 @@ function hayBorradores() {
 // Sesión y carga
 // =====================================================================
 async function iniciar() {
+  setTimeout(() => $('#cargando').classList.add('oculto'), 0);
   aplicarTema(localStorage.getItem('juls-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'));
   marcarRed();
   if (!CFG.supabaseUrl) { $('#login').classList.remove('oculto'); $('#l-error').textContent = 'Falta configurar la conexión (config.js).'; return; }
