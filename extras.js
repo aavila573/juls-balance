@@ -1,5 +1,5 @@
 // Etapa 6 · Extras: precios, lista de precios, cotizaciones, cobros, qué pedir, cerrar mes y copia de seguridad
-import { pesos, sumarDias, diasEntre, fechaCorta, fechaLarga, normalizarModelo, nombreCompleto, nombreCorto, esc } from './util.js?v=7';
+import { pesos, sumarDias, diasEntre, fechaCorta, fechaLarga, normalizarModelo, nombreCompleto, nombreCorto, esc } from './util.js?v=8';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

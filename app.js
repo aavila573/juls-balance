@@ -1,11 +1,11 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { instalarVentas } from './ventas.js?v=7';
-import { instalarCompras } from './compras.js?v=7';
-import { instalarMas } from './mas.js?v=7';
-import { instalarMes } from './mes.js?v=7';
-import { instalarExtras } from './extras.js?v=7';
+import { instalarVentas } from './ventas.js?v=8';
+import { instalarCompras } from './compras.js?v=8';
+import { instalarMas } from './mas.js?v=8';
+import { instalarMes } from './mes.js?v=8';
+import { instalarExtras } from './extras.js?v=8';
 import { pesos, leerPesos, hoyBogota, sumarDias, diasEntre, horaBogota, fechaLarga, fechaCorta,
-  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=7';
+  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=8';
 
 const CFG = window.JULS_CONFIG || {};
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true } });
@@ -640,7 +640,7 @@ function formConfig() {
     <label>Comisión Bold (%)<input name="bold_comision" inputmode="decimal" value="${c.bold_comision}"></label>
     <label>Garantía (sale en la factura)<textarea name="garantia">${esc(c.garantia)}</textarea></label>
     <label>Condiciones (salen en la factura)<textarea name="condiciones">${esc(c.condiciones)}</textarea></label>
-    <p class="ayuda">Usuario: ${esc(S.yo.nombre)} · ${S.yo.rol === 'admin' ? 'dueño' : 'empleado'}</p>
+    <p class="ayuda">Usuario: ${esc(S.yo.nombre)} · ${esc(S.yo.rol)}</p>
     <button class="btn primario grande" id="g">Guardar</button>`);
   $('#g', r).onclick = (ev) => {
     const p = Object.fromEntries($$('[name]', r).map((x) => [x.name, x.value.trim()]));
@@ -694,9 +694,26 @@ function menuMas() {
     <button class="btn" data-m="cerrarmes">Cerrar el mes</button>
     <button class="btn" data-m="respaldo">Copia de seguridad</button>
     <button class="btn" data-m="config">Configuración</button>
+    <button class="btn" data-m="clave">Cambiar mi contraseña</button>
     <button class="btn" data-m="salir">Cerrar sesión</button>
   </div>`);
   menuAcciones(r);
+}
+function formClave() {
+  const r = abrirHoja('Cambiar mi contraseña', `<p class="ayuda">Usuario: ${esc(S.yo.nombre)}${S.yo.email ? ' · ' + esc(S.yo.email) : ''}</p>
+    <label>Contraseña nueva<input type="password" name="c1" autocomplete="new-password"></label>
+    <label>Repítela<input type="password" name="c2" autocomplete="new-password"></label>
+    <p class="ayuda">Mínimo 8 caracteres.</p>
+    <button class="btn primario grande" id="g">Cambiar contraseña</button>`);
+  $('#g', r).onclick = async (ev) => {
+    const a = $('[name="c1"]', r).value, b = $('[name="c2"]', r).value;
+    if (a.length < 8) return toast('La contraseña debe tener al menos 8 caracteres.', true);
+    if (a !== b) return toast('Las dos contraseñas no son iguales.', true);
+    const btn = ev.currentTarget; btn.disabled = true;
+    try { const { error } = await conTiempo(sb.auth.updateUser({ password: a }), 20000); if (error) throw error; toast('Contraseña cambiada ✓'); cerrarHoja(); }
+    catch (e) { toast(/same/i.test(e.message) ? 'Esa ya es tu contraseña actual.' : 'No se cambió: ' + mensajeError(e).replace('No se guardó: ', ''), true, 7000); }
+    finally { btn.disabled = false; }
+  };
 }
 function menuAcciones(r) {
   $$('[data-m]', r).forEach((b) => b.onclick = async () => {
@@ -708,6 +725,7 @@ function menuAcciones(r) {
     else if (m === 'cobros') X.vistaCobros(); else if (m === 'cotizacion') X.formCotizacion(); else if (m === 'lista') X.listaPrecios();
     else if (m === 'precios') X.formPrecios(); else if (m === 'pedir') X.quePedir(); else if (m === 'cerrarmes') X.formCerrarMes();
     else if (m === 'respaldo') X.respaldo(b);
+    else if (m === 'clave') formClave();
     else if (m === 'gasto') M.formGasto(); else if (m === 'ingreso') M.formIngreso(); else if (m === 'pagar') M.formPagarDeuda();
     else if (m === 'prestamo') M.formRecibirPrestamo(); else if (m === 'prestar') M.formPrestar(); else if (m === 'traslado') M.formTraslado();
     else if (m === 'cruce') M.formCruce(); else if (m === 'cuadre') M.formCuadre();
