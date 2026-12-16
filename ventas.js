@@ -1,6 +1,6 @@
 // Etapa 2 · Ventas: formulario, lista, factura, corregir, anular, devoluciones y garantías.
 import { pesos, leerPesos, hoyBogota, sumarDias, horaBogota, fechaLarga, fechaCorta,
-  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=4';
+  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=5';
 
 const ORIGENES = ['Instagram', 'TikTok', 'Facebook', 'WhatsApp', 'Referido', 'Ya era cliente', 'Pasó por el local', 'Otro'];
 const $ = (s, r = document) => r.querySelector(s);

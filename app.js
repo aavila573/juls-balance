@@ -1,8 +1,9 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { instalarVentas } from './ventas.js?v=4';
-import { instalarCompras } from './compras.js?v=4';
+import { instalarVentas } from './ventas.js?v=5';
+import { instalarCompras } from './compras.js?v=5';
+import { instalarMas } from './mas.js?v=5';
 import { pesos, leerPesos, hoyBogota, sumarDias, diasEntre, horaBogota, fechaLarga, fechaCorta,
-  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=4';
+  normalizarModelo, nombreCompleto, nombreCorto, imeiValido, esc } from './util.js?v=5';
 
 const CFG = window.JULS_CONFIG || {};
 const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true } });
@@ -596,7 +597,7 @@ function formDeuda(d, yaAcepto = false) {
     ${d ? `<label>Fecha de pago<input type="date" name="fecha_pago" value="${d.fecha_pago || ''}"></label>` : ''}
     <label>Nota<input name="nota" value="${esc(d?.nota || '')}"></label>
     <button class="btn primario grande" id="g">Guardar</button>
-    ${d ? '<p class="ayuda">Para pagarla con plata de una cuenta usa Más → Pagar deuda (etapa 4).</p><button class="btn peligro grande" id="del">Eliminar</button>' : ''}`);
+    ${d ? `<p class="ayuda">Debes ${pesos(d.saldo)}. Usa "Pagar" para que la plata salga de una cuenta; editar el saldo aquí no mueve plata.</p><button class="btn grande" id="pagar">Pagar esta deuda</button><button class="btn peligro grande" id="del">Eliminar</button>` : ''}`);
   const leer = () => Object.fromEntries($$('[name]', r).map((x) => [x.name, x.value]));
   const aplicar = (x) => { for (const k in x) if ($(`[name="${k}"]`, r)) $(`[name="${k}"]`, r).value = x[k]; camposPlata(r); };
   camposPlata(r);
@@ -608,6 +609,7 @@ function formDeuda(d, yaAcepto = false) {
     if (monto === null) return toast('Escribe el monto.', true);
     guardar(ev.currentTarget, () => rpc('guardar_deuda', { p: { ...x, id: d?.id, monto, saldo: d ? valPlata($('[name="saldo"]', r)) : monto } }), { borrador: clave, alTerminar: cerrarHoja });
   };
+  if (d) $('#pagar', r).onclick = () => M.formPagarDeuda(d.id);
   if (d) $('#del', r).onclick = (ev) => confirm(`¿Eliminar la deuda con ${d.acreedor}?`) && guardar(ev.currentTarget, () => rpc('borrar_deuda', { p_id: d.id }), { borrador: clave, alTerminar: cerrarHoja });
 }
 
@@ -658,8 +660,15 @@ function menuMas() {
     <button class="btn" data-m="entrega">Equipo por entregar</button>
     <button class="btn" data-m="saldos">Saldos de cuentas</button>
     <button class="btn" data-m="inicial">Balance inicial</button>
-    <div class="grupo">Plata <span class="etapa">llega en la etapa 4</span></div>
-    ${['Pagar deuda', 'Préstamo o anticipo', 'Prestar plata', 'Traslado', 'Cruce de cuentas', 'Gasto', 'Otro ingreso', '4x1000', 'Cuadre de caja'].map((t) => `<button class="btn" disabled>${t}</button>`).join('')}
+    <div class="grupo">Plata</div>
+    <button class="btn" data-m="gasto">Gasto del local</button>
+    <button class="btn" data-m="ingreso">Otro ingreso</button>
+    <button class="btn" data-m="pagar">Pagar deuda</button>
+    <button class="btn" data-m="prestamo">Recibir préstamo o anticipo</button>
+    <button class="btn" data-m="prestar">Prestar plata</button>
+    <button class="btn" data-m="traslado">Traslado entre cuentas</button>
+    <button class="btn" data-m="cruce">Cruce de cuentas</button>
+    <button class="btn" data-m="cuadre">Cuadre de caja</button>
     <div class="grupo">App</div>
     <button class="btn" data-m="config">Configuración</button>
     <button class="btn" data-m="salir">Cerrar sesión</button>
@@ -673,6 +682,9 @@ function menuAcciones(r) {
     else if (m === 'deuda') formDeuda(null); else if (m === 'entrega') formEntrega(null); else if (m === 'config') formConfig();
     else if (m === 'inicial') menuInicial();
     else if (m === 'compra') K.formCompra();
+    else if (m === 'gasto') M.formGasto(); else if (m === 'ingreso') M.formIngreso(); else if (m === 'pagar') M.formPagarDeuda();
+    else if (m === 'prestamo') M.formRecibirPrestamo(); else if (m === 'prestar') M.formPrestar(); else if (m === 'traslado') M.formTraslado();
+    else if (m === 'cruce') M.formCruce(); else if (m === 'cuadre') M.formCuadre();
     else if (m === 'recibir') K.formRecibir();
     else if (m === 'salir') { if (hayBorradores().length && !confirm('Tienes borradores sin guardar en este celular. Se conservan; ¿cerrar sesión?')) return; await sb.auth.signOut(); location.reload(); }
   });
@@ -700,5 +712,8 @@ const K = instalarCompras({
   sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toast, camposPlata, valPlata,
   guardarBorrador, leerBorrador, borrarBorrador, conTiempo, mensajeError, irTab,
 });
+
+// Botón Más (etapa 4)
+const M = instalarMas({ sb, S: () => S, rpc, guardar, abrirHoja, cerrarHoja, toast, camposPlata, valPlata, conTiempo, mensajeError });
 
 iniciar();
